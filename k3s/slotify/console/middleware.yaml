@@ -1,0 +1,8 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: compress
+  namespace: alex-slotify
+spec:
+  # La console ne compresse plus ses assets (trop coûteux en CPU dans le pod).
+  compress: {}
