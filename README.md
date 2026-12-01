@@ -19,6 +19,9 @@ k3s/
     └── pvc.yaml             ← Volume de données persistant
 ```
 
+Slotify regroupe trois services dans un seul namespace (`alex-slotify`), dans
+`k3s/slotify/{postgres,api,console}/` : voir [Slotify](#slotify) plus bas.
+
 ---
 
 ## Concepts de base
@@ -319,6 +322,57 @@ kubectl apply -f k3s/n8n/
 # Accéder à n8n en local
 kubectl port-forward svc/n8n 5678:80 -n alex-n8n
 # → http://localhost:5678
+```
+
+---
+
+## Slotify
+
+| Service           | Image                                | URL publique                           |
+| ----------------- | ------------------------------------ | -------------------------------------- |
+| `slotify-console` | `ghcr.io/slotify-inc/console:latest` | https://slotify-console.arekkusu.dev   |
+| `slotify-api`     | `ghcr.io/slotify-inc/api:latest`     | https://slotify-api.arekkusu.dev       |
+| `postgres`        | `postgres:17-alpine`                 | interne uniquement (`postgres:5432`)   |
+
+La console relaie `/api` vers `http://slotify-api` par le réseau interne : le
+navigateur ne parle qu'au domaine de la console. L'API applique ses migrations à
+chaque démarrage.
+
+### Secrets (à créer une fois, jamais commités)
+
+```bash
+kubectl apply -f k3s/namespace.yaml
+
+# Accès aux images GHCR de l'orga Slotify-Inc (token avec read:packages)
+kubectl create secret docker-registry ghcr-secret -n alex-slotify \
+  --docker-server=ghcr.io --docker-username=<user-github> --docker-password=<token>
+
+DB_PASSWORD=$(openssl rand -hex 24)
+kubectl create secret generic slotify-postgres -n alex-slotify \
+  --from-literal=POSTGRES_USER=slotify \
+  --from-literal=POSTGRES_PASSWORD="$DB_PASSWORD" \
+  --from-literal=POSTGRES_DB=slotify
+kubectl create secret generic slotify-api -n alex-slotify \
+  --from-literal=DATABASE_URL="postgres://slotify:$DB_PASSWORD@postgres:5432/slotify" \
+  --from-literal=JWT_SECRET="$(openssl rand -hex 32)"
+```
+
+### Déployer
+
+```bash
+kubectl apply -R -f k3s/slotify/
+kubectl get pods -n alex-slotify
+
+# Nouvelle image poussée sur :latest
+kubectl rollout restart deployment/slotify-api deployment/slotify-console -n alex-slotify
+```
+
+DNS : deux enregistrements `A` (`slotify-console` et `slotify-api`) vers l'IP du
+serveur. Le premier compte admin se crée via `POST /api/v1/auth/register`, puis :
+
+```bash
+kubectl exec -n alex-slotify deploy/postgres -- \
+  psql -U slotify -d slotify -c "update users set role='admin' where email='<email>';"
 ```
 
 ---

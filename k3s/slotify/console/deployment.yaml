@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slotify-console
+  namespace: alex-slotify
+  labels:
+    app: slotify-console
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: slotify-console
+  template:
+    metadata:
+      labels:
+        app: slotify-console
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: slotify-console
+          image: ghcr.io/slotify-inc/console:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            # La console relaie /api vers l'API par le réseau interne (l'API n'a pas de CORS).
+            - name: API_URL
+              value: "http://slotify-api"
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"

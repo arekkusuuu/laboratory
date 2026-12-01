@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slotify-api
+  namespace: alex-slotify
+  labels:
+    app: slotify-api
+spec:
+  # Les migrations tournent au démarrage du conteneur : garder 1 replica.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: slotify-api
+  template:
+    metadata:
+      labels:
+        app: slotify-api
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: slotify-api
+          image: ghcr.io/slotify-inc/api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: slotify-api # DATABASE_URL, JWT_SECRET (cf. README)
+          readinessProbe:
+            httpGet:
+              path: /api/docs
+              port: 3000
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
