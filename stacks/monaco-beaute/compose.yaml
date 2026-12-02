@@ -1,0 +1,11 @@
+services:
+  monaco-beaute:
+    image: ghcr.io/13vlxx/monaco-beaute:latest
+    restart: unless-stopped
+    mem_limit: 128m
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

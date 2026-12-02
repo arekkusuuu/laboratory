@@ -1,0 +1,11 @@
+services:
+  raissa-beauty:
+    image: ghcr.io/13vlxx/raissa-beauty:latest
+    restart: unless-stopped
+    mem_limit: 128m
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

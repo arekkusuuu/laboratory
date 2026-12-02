@@ -1,0 +1,11 @@
+services:
+  portfolio:
+    image: ghcr.io/13vlxx/alexandru:latest
+    restart: unless-stopped
+    mem_limit: 128m
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

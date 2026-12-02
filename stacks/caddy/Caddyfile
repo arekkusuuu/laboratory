@@ -1,0 +1,32 @@
+{
+	email alexmonac13@gmail.com
+}
+
+arekkusu.dev {
+	reverse_proxy portfolio:5173
+}
+
+monaco-beaute.lab.vlxx.fr {
+	reverse_proxy monaco-beaute:5173
+}
+
+raissabeauty.fr {
+	reverse_proxy raissa-beauty:3000
+}
+
+www.raissabeauty.fr {
+	redir https://raissabeauty.fr{uri} permanent
+}
+
+slotify-console.arekkusu.dev {
+	encode zstd gzip
+	reverse_proxy slotify-console:8080
+}
+
+slotify-api.arekkusu.dev {
+	reverse_proxy slotify-api:3000
+}
+
+uptime-kuma.lab.vlxx.fr, uptime-kuma.labo.sedjai.dev {
+	reverse_proxy uptime-kuma:3001
+}
